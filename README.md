@@ -1,101 +1,471 @@
-<<<<<<< HEAD
 # HealthBot – AI-Powered Patient Education System
 
-An educational prototype using Gemini, LangChain Community Tavily search and LangGraph. It is not a medical device, diagnostic tool or substitute for professional care.
+HealthBot is an AI-powered patient education application built using Google Gemini, Tavily, LangChain, and LangGraph.
 
-**Assessment note:** Gemini replaces OpenAI at the developer’s request. The original rubric explicitly names OpenAI, so confirm that substitution is permitted. Free-tier usage is limited and project-dependent. Google may use free-tier content to improve its products: never send real patient data.
+The application helps users learn about health topics through reliable medical information retrieval, patient-friendly summaries, interactive quizzes, and personalized comprehension feedback with source citations.
 
-## Setup on Windows / VS Code
+## Features
 
-Open the extracted `HealthBot` folder as the workspace. In PowerShell:
+- AI-powered medical information retrieval using Tavily.
+- Google Gemini integration for natural language processing.
+- Search results restricted to reputable medical websites.
+- Patient-friendly summaries containing 3–4 paragraphs.
+- Source citations for generated medical information.
+- Interactive quiz generation based on the summary.
+- Automated answer evaluation with letter grades.
+- Explanation and citation-based feedback.
+- LangGraph-based workflow orchestration.
+- Conditional routing and state management.
+- State reset when switching to a new health topic.
+- Interactive Jupyter Notebook and terminal interfaces.
+- Secure API key management using environment variables.
+- Automated workflow testing.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11.13 | Programming language |
+| Google Gemini | Large Language Model |
+| LangChain | LLM and tool integration |
+| LangGraph | Workflow orchestration and state management |
+| Tavily | Medical information retrieval |
+| Pydantic | Structured output validation |
+| Python-dotenv | Environment variable management |
+| Jupyter Notebook | Interactive user interface |
+| UV | Dependency and environment management |
+| Pytest | Automated testing |
+| Git and GitHub | Version control |
+
+## Project Structure
+
+```text
+HealthBot/
+│
+├── healthbot/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── models.py
+│   ├── state.py
+│   ├── prompts.py
+│   ├── nodes.py
+│   └── workflow.py
+│
+├── tests/
+│   └── test_workflow.py
+│
+├── HealthBot.ipynb
+├── main.py
+├── test_api.py
+├── test_gemini.py
+├── requirements.txt
+├── pyproject.toml
+├── uv.lock
+├── .python-version
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A([START]) --> B[Collect Health Topic]
+    B --> C[Gemini Search Agent]
+    C --> D[Tavily Search Tool]
+    D --> E[Collect Trusted Sources]
+    E --> F[Generate Medical Summary]
+    F --> G[Display Summary]
+    G --> H{Ready for Quiz?}
+    H -->|No| H
+    H -->|Yes| I[Generate Quiz Question]
+    I --> J[Display Quiz]
+    J --> K[Collect Patient Answer]
+    K --> L[Evaluate Answer]
+    L --> M[Display Grade and Feedback]
+    M --> N{Another Health Topic?}
+    N -->|Yes| O[Reset State]
+    O --> B
+    N -->|No| P([END])
+```
+
+The diagram represents the main learning workflow.
+Additional error-handling and early-exit routes are
+implemented in the application.
+
+## How It Works
+
+1. The user enters a health topic.
+2. Gemini generates a Tavily search tool call.
+3. Tavily retrieves information from reputable medical sources.
+4. Retrieved sources are filtered and assigned citation identifiers.
+5. Gemini generates a patient-friendly summary using the retrieved information.
+6. The user reads the summary and confirms readiness for a quiz.
+7. Gemini generates one comprehension question based on the summary.
+8. The user submits an answer.
+9. Gemini evaluates the answer and assigns a letter grade.
+10. The application displays an explanation with relevant citations.
+11. The user chooses to explore another health topic or exit.
+12. If another topic is selected, the previous workflow state is cleared.
+
+## Trusted Medical Sources
+
+The application restricts medical searches to selected reputable domains, including:
+
+- World Health Organization (WHO)
+- Centers for Disease Control and Prevention (CDC)
+- National Institutes of Health (NIH)
+- MedlinePlus
+- National Health Service (NHS)
+- Mayo Clinic
+- Cleveland Clinic
+- U.S. Food and Drug Administration (FDA)
+
+Domain filtering improves source quality but does not guarantee
+the accuracy of every generated medical statement.
+
+## Prerequisites
+
+Before running the application, ensure that you have:
+
+- Python 3.11.13
+- UV package manager
+- Visual Studio Code
+- Git
+- Gemini API key
+- Tavily API key
+- Internet connectivity
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```powershell
-py -m pip install uv
+git clone https://github.com/Bharathkumar131204/HealthBot.git
+cd HealthBot
+```
+
+### 2. Install UV
+
+```powershell
+pip install uv
+```
+
+Verify the installation:
+
+```powershell
+uv --version
+```
+
+### 3. Install Python
+
+```powershell
 uv python install 3.11.13
+```
+
+### 4. Create a Virtual Environment
+
+```powershell
 uv venv --python 3.11.13
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 5. Install Dependencies
+
+```powershell
 uv sync
+```
+
+Alternatively, install dependencies from the requirements file:
+
+```powershell
+uv add -r requirements.txt
+```
+
+Verify the Python version:
+
+```powershell
 uv run python --version
-uv pip list
+```
+
+## API Configuration
+
+### Obtain API Keys
+
+- Google Gemini: https://aistudio.google.com/apikey
+- Tavily: https://app.tavily.com/home
+
+Create the environment configuration file:
+
+```powershell
 Copy-Item .env.example config.env
 ```
 
-If you want to follow the assessment's `requirements.txt` installation instruction, use `uv add -r requirements.txt` instead of `uv sync`. The project is already initialized, so do not run `uv init` again. `uv.lock` is generated locally by UV. If integrating into your existing project, compare and merge dependency files before replacing them.
+Open `config.env` and configure the following variables:
 
-Edit `config.env` with your own keys (no quotes needed). Obtain a Gemini API key from https://aistudio.google.com/apikey and a Tavily key from https://app.tavily.com/home. API usage may require separate billing/quota. Do not commit keys. The default model is `gemini-2.5-flash`; change `GEMINI_MODEL` if your account requires another tool-capable model. Existing shell environment variables take precedence over the file.
+```env
+GOOGLE_API_KEY=your_gemini_api_key
+TAVILY_API_KEY=your_tavily_api_key
+GEMINI_MODEL=gemini-2.5-flash
+LANGSMITH_TRACING=false
+```
+
+Replace the placeholder values with your actual API keys.
+
+The Gemini model can be changed depending on model availability
+and API quota.
+
+**Important:** Never commit or upload your actual API keys to GitHub.
+The `config.env` file is excluded through `.gitignore`.
+
+## Running the Application
+
+### Test Gemini API
+
+```powershell
+uv run python test_gemini.py
+```
+
+### Test Gemini and Tavily Integration
 
 ```powershell
 uv run python test_api.py
-uv run python -m pytest -q
+```
+
+This verifies:
+
+- Gemini API connectivity.
+- Tavily API connectivity.
+- Model-initiated Tavily tool calling.
+- Retrieval of trusted medical information.
+
+### Run HealthBot in the Terminal
+
+```powershell
 uv run python main.py
 ```
 
-`test_api.py` makes live calls (including two Tavily searches). Automated tests use synthetic fixtures and do not require API keys. In VS Code, install the Python and Jupyter extensions, open `HealthBot.ipynb`, select the `.venv` Python interpreter as kernel, and run the notebook cells in sequence. If necessary, use `uv run python -m ipykernel install --user --name healthbot --display-name "Python (HealthBot)"` and select that kernel. Alternatively run `uv run jupyter notebook`.
+Enter a health topic such as:
 
-## Workflow
+- Diabetes
+- Asthma
+- Hypertension
+- Migraine
+- Anemia
 
-START → ask_topic → search_agent (model emits a tool call) → tavily_search (ToolNode executes call) → collect_sources (filter and assign source IDs) → summarize → display_summary → check_readiness → generate_quiz → display_quiz → collect_answer → grade_answer → display_feedback → ask_continue → reset_state → ask_topic, or end_session → END. Failure routes go to show_error and ask_continue. Users can also exit at topic, readiness and answer input.
+Follow the interactive prompts to complete the learning session.
 
-`HealthBotState` stores topic, messages, trusted sources, summary, readiness, quiz, answer, grade, feedback, continuation, error and exit flag. `add_messages` merges new messages; reset uses `RemoveMessage(id=REMOVE_ALL_MESSAGES)` and overwrites all other fields. No persistent graph checkpointer is configured.
+## Running the Jupyter Notebook
 
-The graph retains the curated ToolMessage and actual call ID in state. The summarizer receives the topic and curated excerpts as a separate JSON payload, avoiding provider-specific tool-message replay constraints. Quiz and grade use narrowed inputs from state rather than sending unrestricted chat history. Summary format and citation IDs are checked in Python. The model is prompted to ground every claim in evidence; citation format checks alone cannot establish medical correctness or prove semantic entailment. A human should validate content for any real clinical use. Domain filtering is a quality heuristic, not a guarantee. No clinical validation has been performed.
+Install the Python and Jupyter extensions in VS Code.
 
-## Files
-
-- `healthbot/config.py`: API key and model settings.
-- `healthbot/state.py`: typed state and fresh-state factory.
-- `healthbot/models.py`: Gemini and Tavily initialization.
-- `healthbot/prompts.py`: grounded search, summary, quiz and grading prompts.
-- `healthbot/nodes.py`: individual workflow steps, citation checking and reset.
-- `healthbot/workflow.py`: graph construction and routing.
-- `main.py`: optional terminal entry point.
-- `HealthBot.ipynb`: main interactive demonstration.
-- `test_api.py`: live connectivity and model-to-tool smoke test.
-- `tests/test_workflow.py`: offline graph tests.
-
-## Assessment rubric mapping
-
-| Criterion | Evidence |
-|---|---|
-| API configuration and model tool call | `models.py`, `test_api.py`, `make_search_agent`, ToolNode |
-| Search-only 3–4 paragraph summary | `collect_sources`, `SUMMARY_PROMPT`, `make_summarizer` |
-| One quiz and letter grading using summary only | `QUIZ_PROMPT`, `GRADE_PROMPT`, `make_quiz_generator`, `make_grader` |
-| Relevant citations | Source ID mapping, summary and feedback validation |
-| State and history | `HealthBotState`, `add_messages`, `reset_state` |
-| Independent nodes and conditional edges | `workflow.py`, graph visualization in notebook |
-| End-to-end human interaction | `HealthBot.ipynb`, `input()` and `print()` |
-
-## Demonstration and submission
-
-Use general topics only (e.g. asthma and hypertension). Run the live API test, then the offline tests. In the notebook, complete two topics in a single session: choose `no` then `yes` at the readiness prompt, answer the quiz, choose another topic, complete its quiz, and exit. Verify the previous topic is not used in the second answer. Retain real, non-personal demo outputs if the evaluator expects them. The supplied notebook is initially unexecuted; no live API result or test pass is claimed. Review the assessment's rules on outside assistance before submission and ensure you understand and can explain your code.
-
-Submit the permitted ZIP if appropriate. Include source files, notebook, requirements, README and locally generated `uv.lock`. Exclude `.venv`, `config.env`, `.env`, `.git`, caches and private patient data. Never archive API keys. The prototype does not provide a guarantee of privacy or regulatory compliance: notebook outputs, external API providers and tracing may retain submitted data. Use synthetic/general topics only; disable tracing if enabled in your environment.
-
-## GitHub
-
-Create a private empty repository if the assessment permits remote storage. In PowerShell:
+Register the virtual environment as a Jupyter kernel:
 
 ```powershell
-git init
-git status
-git check-ignore config.env
-git add .
-git diff --cached --stat
-git commit -m "Build HealthBot LangGraph patient education prototype"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/HealthBot.git
-git push -u origin main
+uv run python -m ipykernel install --user --name healthbot --display-name "Python (HealthBot)"
 ```
 
-If a repository or origin already exists, do not reinitialize or add a duplicate remote; use `git remote -v` and commit your changes. Confirm the ignored files before pushing. Avoid public posting if your employer or assessment rules prohibit it.
+Open `HealthBot.ipynb` in VS Code and select the
+`Python (HealthBot)` kernel or the project's `.venv` interpreter.
+
+Execute the notebook cells sequentially.
+
+Alternatively, launch Jupyter Notebook using:
+
+```powershell
+uv run jupyter notebook
+```
+
+The notebook demonstrates:
+
+- Environment configuration.
+- API connectivity.
+- LangGraph workflow construction.
+- Interactive patient education.
+- Quiz generation and evaluation.
+- Automated testing.
+
+## Grading System
+
+The application evaluates user answers using the following grading system:
+
+| Grade | Description |
+|---|---|
+| A | Accurate and complete answer |
+| B | Mostly correct answer |
+| C | Partially correct answer |
+| D | Minimally correct answer |
+| F | Incorrect or unsupported answer |
+
+The evaluation is based on the generated medical summary,
+quiz question, and user-submitted answer.
+
+Feedback includes an explanation and relevant source citations.
+
+## State Management
+
+HealthBot uses a shared LangGraph state to maintain information
+throughout the workflow.
+
+The state contains:
+
+- Conversation messages
+- Health topic
+- Retrieved medical sources
+- Generated summary
+- User readiness status
+- Quiz question
+- Patient answer
+- Letter grade
+- Evaluation feedback
+- Session continuation status
+- Error information
+- Exit status
+
+When the user selects another health topic, the application
+resets the previous state, including the message history.
+
+This prevents previous health topics from interfering with
+subsequent learning sessions.
+
+## Module Description
+
+| File | Description |
+|---|---|
+| `config.py` | Loads and validates API configuration |
+| `models.py` | Initializes Gemini and Tavily |
+| `state.py` | Defines LangGraph state and initial values |
+| `prompts.py` | Contains search, summary, quiz and grading prompts |
+| `nodes.py` | Implements individual workflow operations |
+| `workflow.py` | Defines graph nodes, edges and conditional routing |
+| `main.py` | Terminal application entry point |
+| `HealthBot.ipynb` | Interactive Jupyter Notebook demonstration |
+| `test_gemini.py` | Gemini API connectivity test |
+| `test_api.py` | Gemini and Tavily integration tests |
+| `test_workflow.py` | Automated workflow tests |
+| `requirements.txt` | Python dependencies |
+| `pyproject.toml` | Project and dependency configuration |
+
+## Automated Testing
+
+Run the automated test suite:
+
+```powershell
+uv run python -m pytest -q
+```
+
+The test suite covers:
+
+- Complete workflow execution.
+- Multiple health topics and state reset.
+- Missing or empty search results.
+- Invalid summary citations.
+- Invalid grading citations.
+- Session termination.
+- Trusted medical domain validation.
+- Duplicate source handling.
+
+Automated tests use mock models and synthetic search results
+and do not require live API calls.
+
+## Project Requirements Mapping
+
+| Requirement | Implementation |
+|---|---|
+| LLM integration | Google Gemini |
+| Medical search tool | Tavily |
+| Model-initiated tool calling | LangChain tool binding |
+| Search result execution | LangGraph ToolNode |
+| Medical summarization | Grounded summarization prompt |
+| Quiz generation | Summary-based question generation |
+| Answer evaluation | Structured letter grading |
+| Source citations | Source identifiers and validation |
+| State management | HealthBotState |
+| Workflow orchestration | LangGraph StateGraph |
+| Conditional routing | Conditional edges |
+| Human interaction | Python input and print functions |
+| State reset | Dedicated reset node |
+| Interactive demonstration | Jupyter Notebook |
+
+## Security and Privacy
+
+- API keys are stored in environment variables.
+- Sensitive configuration files are excluded from Git.
+- Real patient information should not be entered.
+- The application does not configure persistent conversation storage.
+- Previous workflow state is cleared when starting a new topic.
+- LangSmith tracing should remain disabled for sensitive use cases.
+
+External API providers and notebook outputs may retain submitted
+information. State reset does not guarantee deletion from external
+services.
+
+## Limitations
+
+- Requires an active internet connection.
+- Gemini and Tavily APIs are subject to usage limits and availability.
+- Generated medical information may contain inaccuracies.
+- Citation validation does not guarantee medical correctness.
+- The application is not clinically validated.
+- The community Tavily integration is deprecated but retained
+  for compatibility with the project requirements.
+
+## Future Enhancements
+
+- Streamlit-based graphical user interface.
+- Multiple-choice quiz support.
+- Multilingual patient education.
+- Adjustable difficulty levels.
+- Improved medical citation verification.
+- Accessibility features.
+- Patient learning progress visualization.
+- Support for additional language model providers.
+- Migration to the newer Tavily integration.
+
+## Assessment Note
+
+This implementation uses Google Gemini as an alternative to OpenAI
+because Gemini provides API access with a free usage tier for
+eligible projects.
+
+The original assessment rubric specifies OpenAI. Approval for
+the alternative model provider should be confirmed with the evaluator.
+
+## Disclaimer
+
+HealthBot is an educational prototype developed to demonstrate
+generative AI, medical information retrieval, interactive learning,
+and agentic workflow orchestration.
+
+It is not intended to provide medical diagnosis, prescribe treatment,
+or replace professional medical advice.
+
+Always consult a qualified healthcare professional for medical
+concerns and treatment decisions.
 
 ## Documentation
 
-- LangGraph graph API: https://docs.langchain.com/oss/python/langgraph/graph-api
-- Gemini LangChain binding: https://reference.langchain.com/python/langchain-openai/chat_models/base/BaseChatGemini/bind_tools
-- Community Tavily tool: https://reference.langchain.com/python/langchain-community/tools/tavily_search/tool/TavilySearchResults
+- Python: https://docs.python.org/3/
+- Google Gemini: https://ai.google.dev/gemini-api/docs
+- LangChain: https://docs.langchain.com/
+- LangGraph: https://docs.langchain.com/oss/python/langgraph/overview
+- Tavily: https://docs.tavily.com/
+- UV: https://docs.astral.sh/uv/
+- Jupyter: https://docs.jupyter.org/
 
-The community Tavily class is deprecated in favor of a separate Tavily integration, but is intentionally retained for the assessment requirement. The dependencies use compatible major-version ranges; generate a lockfile locally to record exact resolved versions.
-=======
-# HealthBot
-AI-powered patient education system using Google Gemini, Tavily, LangChain and LangGraph.
->>>>>>> 2ad6a0c5374c6b64603f9a1e37554733ae8d5124
+## Author
+
+**Bharath Kumar**
+
+GitHub: https://github.com/Bharathkumar131204
+
+---
+
+HealthBot — AI-Powered Patient Education using Google Gemini,
+Tavily, LangChain, and LangGraph.
