@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # HealthBot – AI-Powered Patient Education System
 
 An educational prototype using Gemini, LangChain Community Tavily search and LangGraph. It is not a medical device, diagnostic tool or substitute for professional care.
@@ -94,3 +95,7 @@ If a repository or origin already exists, do not reinitialize or add a duplicate
 - Community Tavily tool: https://reference.langchain.com/python/langchain-community/tools/tavily_search/tool/TavilySearchResults
 
 The community Tavily class is deprecated in favor of a separate Tavily integration, but is intentionally retained for the assessment requirement. The dependencies use compatible major-version ranges; generate a lockfile locally to record exact resolved versions.
+=======
+# HealthBot
+AI-powered patient education system using Google Gemini, Tavily, LangChain and LangGraph.
+>>>>>>> 2ad6a0c5374c6b64603f9a1e37554733ae8d5124
